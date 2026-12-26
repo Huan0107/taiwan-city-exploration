@@ -8,94 +8,30 @@
     <link rel="stylesheet" href="vendor/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 
-    <style>
-        header {
-            position: relative;
-        }
-
-        .header-return-link {
-            position: absolute;
-            top: 20px;
-            right: 25px;
-            display: inline-block;
-            padding: 10px 18px;
-            background: #245b83;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 15px;
-            transition: 0.2s;
-        }
-
-        .header-return-link:hover {
-            background: #174467;
-        }
-
-        .favorite[aria-pressed="true"] {
-            background-color: #b52b40;
-            color: white;
-        }
-
-        .attraction-card img {
-            display: block;
-            width: 100%;
-            height: 190px;
-            object-fit: cover;
-        }
-
-        .map-link {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 9px 14px;
-            background: #26845b;
-            color: white;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .map-link:hover {
-            background: #176443;
-        }
-
-        @media (max-width: 600px) {
-            .header-return-link {
-                top: 10px;
-                right: 10px;
-                font-size: 12px;
-                padding: 8px 10px;
-            }
-
-            header {
-                padding-top: 65px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="attractions.css">
 </head>
-
 <body>
-
-<header>
-    <a href="index.html" class="header-return-link">
-        返回首頁
-    </a>
-
-    <h1 id="city-title">縣市景點介紹</h1>
-    <p>探索台灣各地自然風景與在地特色</p>
-</header>
-
-<main>
-    <nav class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-        <a href="attractions.html?view=all" class="btn btn-outline-primary">全台景點</a>
-        <a href="attractions.html?view=favorites" id="favorite-link" class="btn btn-outline-danger">我的珍藏</a>
-        <a href="itinerary.html" class="btn btn-outline-primary">我的行程</a>
+<header class="explore-header">
+    <nav aria-label="主要導覽">
+        <a href="index.html" class="brand">台灣城市探索</a>
+        <a href="map.html">台灣地圖</a>
+        <a href="itinerary.html">我的行程</a>
     </nav>
-    <div class="d-flex flex-wrap justify-content-center gap-2 align-items-center mb-3">
-        <label for="category">景點分類</label>
-        <select id="category" class="form-select w-auto"></select>
-        <span id="count" class="text-secondary" aria-live="polite"></span>
+</header>
+<main class="explore">
+    <div class="explore-title">
+        <h1 id="city-title">台灣景點探索</h1>
+        <a href="attractions.html?view=all" id="all-places">全台景點</a>
     </div>
-    <div id="trip-controls" class="d-flex flex-wrap justify-content-center gap-2 align-items-center mb-2">
+    <div class="filters">
+        <div id="categories" role="group" aria-label="景點分類"></div>
+        <input id="search" type="search" class="form-control" aria-label="搜尋景點或縣市" placeholder="搜尋景點或縣市">
+    </div>
+    <div class="results-heading">
+        <h2>景點列表 <span id="count" aria-live="polite"></span></h2>
+        <button type="button" id="favorite-link" aria-pressed="false">♡ 顯示珍藏</button>
+    </div>
+    <div id="trip-controls" class="d-flex flex-wrap align-items-center gap-2">
         <label for="trip-picker">行程</label>
         <select id="trip-picker" class="form-select w-auto"></select>
         <label for="trip-day">加入</label>
@@ -103,10 +39,8 @@
         <label for="visit-time">抵達時間</label>
         <input type="time" id="visit-time" class="form-control w-auto">
     </div>
-    <p id="feedback" role="status" class="text-primary"></p>
-    <div class="attraction-list row row-cols-1 row-cols-md-2 g-3 mx-auto" id="attraction-list"></div>
-
-    <a href="map.html" class="back-button">返回台灣地圖</a>
+    <p id="feedback" role="status"></p>
+    <div class="attraction-list row row-cols-1 row-cols-md-2 g-4" id="attraction-list"></div>
 </main>
 
 <script src="vendor/jquery-3.7.1.min.js"></script>

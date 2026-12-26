@@ -53,15 +53,23 @@
             background: #ad6d1d;
         }
 
-        @media (max-width: 1020px) {
+        .explore-link {
+            background: #dc4354;
+        }
+
+        .explore-link:hover {
+            background: #b42c42;
+        }
+
+        @media (max-width: 1250px) {
             .map-header {
-                padding-top: 75px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
             }
 
             .header-buttons {
-                top: 12px;
-                left: 8px;
-                right: 8px;
+                position: static;
                 justify-content: center;
                 flex-wrap: wrap;
                 gap: 6px;
@@ -94,6 +102,8 @@
             <a href="air-quality.html" class="header-link air-link">
                 全台空氣品質
             </a>
+
+            <a href="attractions.html?view=all" class="header-link explore-link">景點探索</a>
 
         </div>
 

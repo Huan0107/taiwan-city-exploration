@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的行程｜台灣城市探索</title>
+    <link rel="stylesheet" href="vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1 id="trip-title">我的行程</h1>
+        <p id="trip-description">行程會自動儲存在這個瀏覽器</p>
+    </header>
+    <main class="container text-start" style="max-width: 800px">
+        <nav class="d-flex flex-wrap gap-2 mb-3">
+            <a href="index.html" class="btn btn-outline-secondary">返回首頁</a>
+            <a href="attractions.html?view=favorites" class="btn btn-outline-danger">我的珍藏</a>
+            <a href="map.html" class="btn btn-outline-primary">從地圖找景點</a>
+        </nav>
+        <div id="trip-toolbar" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <label for="trip-picker">目前行程</label>
+            <select id="trip-picker" class="form-select w-auto"></select>
+            <button id="share-trip" class="btn btn-primary">分享行程</button>
+        </div>
+        <div id="share-panel" class="card p-3 mb-3 d-none">
+            <label for="share-url" class="form-label">分享連結包含目前的所有天數、景點和抵達時間。</label>
+            <div class="input-group">
+                <input id="share-url" class="form-control" readonly>
+                <button id="copy-url" class="btn btn-outline-primary">複製連結</button>
+            </div>
+            <p id="share-status" role="status" class="small mt-2 mb-0"></p>
+        </div>
+        <div id="preview" class="card p-3 mb-3 d-none">
+            <p id="preview-message">另存後可以自由修改，原本的行程會保留。</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button id="save-copy" class="btn btn-primary">另存一份</button>
+                <a href="itinerary.html" class="btn btn-outline-secondary">回到我的行程</a>
+            </div>
+        </div>
+        <div id="trip-content">
+            <div class="card shadow-sm border-0 p-3 mb-3">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <div id="days" class="d-flex flex-wrap gap-2"></div>
+                    <button id="add-day" class="btn btn-outline-primary">＋新增一天</button>
+                </div>
+                <form id="add-place" class="row g-2 align-items-end">
+                    <div class="col-5 col-md-3">
+                        <label for="county" class="form-label">縣市</label>
+                        <select id="county" class="form-select"></select>
+                    </div>
+                    <div class="col-7 col-md-4">
+                        <label for="place" class="form-label">景點</label>
+                        <select id="place" class="form-select"></select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="visit-time" class="form-label">抵達時間</label>
+                        <input id="visit-time" type="time" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <button class="btn btn-primary w-100">加入行程</button>
+                    </div>
+                </form>
+            </div>
+            <div id="feedback" role="status" class="mb-2 text-primary"></div>
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <h2 id="day-title" class="mb-0"></h2>
+                <button id="delete-day" class="btn btn-sm btn-outline-danger">刪除這天</button>
+            </div>
+            <div id="routes" class="d-flex flex-wrap gap-2 mb-2"></div>
+            <p id="route-note" class="small text-secondary"></p>
+            <p id="empty" class="text-secondary">選擇縣市和景點，加入今天的第一站。</p>
+            <ol id="stops" class="list-unstyled"></ol>
+        </div>
+    </main>
+    <script src="vendor/jquery-3.7.1.min.js"></script>
+    <script src="places.js"></script>
+    <script src="itinerary.js"></script>
+    <script src="share.js"></script>
+</body>
+</html>

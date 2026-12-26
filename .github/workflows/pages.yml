@@ -1,0 +1,45 @@
+name: 發布台灣城市探索
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 * * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: 建立靜態網站與空品資料
+        run: |
+          mkdir site
+          cp -r *.html *.js *.css images vendor site/
+          php air-quality.php > readings.json
+          if python3 -c 'import json; data = json.load(open("readings.json")); assert data["aqi"] and data["hour"]'; then
+            mv readings.json site/air-data.json
+          elif [ "${{ github.event_name }}" = schedule ]; then
+            echo "保留上次成功發布的網站"
+            exit 1
+          else
+            echo "使用隨作業附上的歷史資料"
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

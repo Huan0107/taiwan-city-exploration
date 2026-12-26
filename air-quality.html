@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全台空氣品質｜台灣城市探索</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f3f6fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #245b83;
+            color: white;
+            text-align: center;
+            padding: 22px 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 12px;
+        }
+
+        .top-info {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .top-info h2 {
+            color: #245b83;
+            margin-bottom: 8px;
+        }
+
+        .update-time {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .toolbar button,
+        .back-button {
+            border: none;
+            border-radius: 7px;
+            padding: 10px 18px;
+            background-color: #245b83;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .toolbar button:hover,
+        .back-button:hover {
+            background-color: #174365;
+        }
+
+        .air-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .air-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-top: 5px solid #ccc;
+        }
+
+        .air-card h3 {
+            margin: 0 0 12px;
+            color: #245b83;
+            font-size: 19px;
+        }
+
+        .aqi-number {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #eee;
+        }
+
+        .station {
+            color: #666;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: 10px;
+            font-size: 14px;
+            gap: 8px;
+        }
+
+        .detail strong {
+            text-align: right;
+        }
+
+        .good {
+            border-top-color: #36a66a;
+        }
+
+        .good .aqi-number {
+            color: #269653;
+        }
+
+        .moderate {
+            border-top-color: #e6b422;
+        }
+
+        .moderate .aqi-number {
+            color: #c28b00;
+        }
+
+        .unhealthy-sensitive {
+            border-top-color: #ed8b35;
+        }
+
+        .unhealthy-sensitive .aqi-number {
+            color: #d97820;
+        }
+
+        .unhealthy {
+            border-top-color: #d9534f;
+        }
+
+        .unhealthy .aqi-number {
+            color: #d9534f;
+        }
+
+        .very-unhealthy {
+            border-top-color: #9560a8;
+        }
+
+        .very-unhealthy .aqi-number {
+            color: #9560a8;
+        }
+
+        .hazardous {
+            border-top-color: #8b2635;
+        }
+
+        .hazardous .aqi-number {
+            color: #8b2635;
+        }
+
+        .no-data {
+            border-top-color: #aaa;
+        }
+
+        .no-data .aqi-number {
+            color: #999;
+        }
+
+        .notice {
+            margin-top: 24px;
+            padding: 14px;
+            background: #eaf2f8;
+            border-radius: 8px;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .bottom {
+            text-align: center;
+            margin: 28px 0;
+        }
+
+        #loading,
+        #error {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+        }
+
+        #error {
+            color: #c0392b;
+        }
+
+        @media (max-width: 800px) {
+            .air-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            header h1 {
+                font-size: 21px;
+            }
+
+            main {
+                margin: 15px auto;
+                padding: 10px;
+            }
+
+            .air-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>全台空氣品質</h1>
+    <p>台灣城市探索｜掌握各縣市空氣狀況</p>
+</header>
+
+<main>
+
+    <div class="top-info">
+        <h2>台灣 22 縣市空氣品質</h2>
+        <div class="update-time" id="updateTime">
+            正在讀取測站資料...
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <button type="button" id="refreshAir">重新整理資料</button>
+    </div>
+
+    <div id="loading">正在讀取全台空氣品質資料，請稍候...</div>
+    <div id="error" role="status" hidden></div>
+    <div class="air-grid" id="airGrid"></div>
+
+    <div class="notice">
+        資料來源：<a href="https://airtw.moenv.gov.tw/CHT/" target="_blank" rel="noopener noreferrer">環境部空氣品質監測網</a>。<br>
+        每個縣市以目前 AQI 最高的有效監測站作為代表，並顯示該測站名稱。<br>
+        AQI 數值越高，代表空氣品質越差。沒有有效監測資料時會顯示「暫無資料」。
+    </div>
+
+    <div class="bottom">
+        <a href="map.html" class="back-button">返回台灣地圖</a>
+    </div>
+
+</main>
+
+<script src="vendor/jquery-3.7.1.min.js"></script>
+<script src="air-snapshot.js"></script>
+<script>
+    // 監測網的縣市代碼與網站顯示名稱
+    const counties = {
+        Taipei: "台北市", Newtaipei: "新北市", Taoyuan: "桃園市",
+        Taichung: "台中市", Tainan: "台南市", Kaohsiung: "高雄市",
+        Keelung: "基隆市", Hsinchu: "新竹縣", Hsinchu_city: "新竹市",
+        Miaoli: "苗栗縣", Changhua: "彰化縣", Nantou: "南投縣",
+        Yunlin: "雲林縣", Chiayi: "嘉義縣", Chiayi_city: "嘉義市",
+        Pingtung: "屏東縣", Yilan: "宜蘭縣", Hualien: "花蓮縣",
+        Taitung: "台東縣", Penghu: "澎湖縣", Kinmen: "金門縣",
+        Lienchiang: "連江縣"
+    };
+    const cities = Object.values(counties);
+
+    function getLevel(aqi) {
+        if (aqi <= 50) return ["good", "良好"];
+        if (aqi <= 100) return ["moderate", "普通"];
+        if (aqi <= 150) return ["unhealthy-sensitive", "對敏感族群不健康"];
+        if (aqi <= 200) return ["unhealthy", "不健康"];
+        if (aqi <= 300) return ["very-unhealthy", "非常不健康"];
+        return ["hazardous", "危害"];
+    }
+
+    // 用 jQuery 填入文字，未提供讀值的縣市也會保留一張卡片。
+    function createCard(city, station) {
+        const level = station ? getLevel(station.aqi) : ["no-data", "暫無資料"];
+        const pm25 = station && station["pm2.5"];
+        const hasPM25 = pm25 != null && String(pm25).trim() !== "" && Number.isFinite(Number(pm25));
+        const card = $("<article>").addClass("air-card " + level[0]);
+
+        $("<h3>").text(city).appendTo(card);
+        $("<div>").addClass("aqi-number").text(station ? station.aqi : "--").appendTo(card);
+        $("<span>").addClass("status").text(level[1]).appendTo(card);
+        $("<p>").addClass("station").text(station ? "代表測站：" + station.sitename : "目前沒有有效監測資料").appendTo(card);
+
+        const details = [
+            ["PM2.5", hasPM25 ? pm25 + " μg/m³" : "--"],
+            ["更新時間", station && station.publishtime || "--"]
+        ];
+        details.forEach(function ([label, value]) {
+            const row = $("<div>").addClass("detail").appendTo(card);
+            $("<span>").text(label).appendTo(row);
+            $("<strong>").text(value).appendTo(row);
+        });
+        return card;
+    }
+
+    // 兩份檔案使用相同的測站編號，文字格式為「測站名稱 數值(污染物)」。
+    function showStations(data, note) {
+        const hour = data.hour;
+        const time = hour.slice(0, 4) + "/" + hour.slice(4, 6) + "/" +
+            hour.slice(6, 8) + " " + hour.slice(8) + ":00";
+        const pm25 = {};
+        data.pm25.forEach(function (row) {
+            const match = row.txt.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
+            if (match) pm25[row.id] = match[2];
+        });
+
+        const stations = {};
+        data.aqi.forEach(function (row) {
+            const city = counties[row.county];
+            const match = row.txt.match(/^(.+?)\s+(\d+)(?:\(.*\))?$/);
+            if (!city || !match) return;
+            const aqi = Number(match[2]);
+            if (!stations[city] || aqi > stations[city].aqi) {
+                stations[city] = {
+                    sitename: match[1], aqi: aqi,
+                    "pm2.5": pm25[row.id], publishtime: time
+                };
+            }
+        });
+
+        function cityAQI(city) {
+            return stations[city] ? stations[city].aqi : -1;
+        }
+
+        const grid = $("#airGrid").empty();
+        cities.slice().sort((a, b) => cityAQI(b) - cityAQI(a)).forEach(function (city) {
+            grid.append(createCard(city, stations[city]));
+        });
+        $("#updateTime").text("監測時間（台灣） " + time);
+        $("#error").text(note).prop("hidden", !note);
+        $("#loading").hide();
+    }
+
+    // 直接開啟 HTML 時，顯示隨作業附上的資料。
+    function loadAirQuality() {
+        const button = $("#refreshAir");
+        if (button.prop("disabled")) return;
+        button.prop("disabled", true);
+        $("#loading").show();
+
+        // GitHub Pages 由 Actions 產生 JSON，本機 PHP 伺服器則直接查詢。
+        const source = location.hostname.endsWith(".github.io") ? "air-data.json" : "air-quality.php";
+        $.getJSON({ url: source, cache: false, timeout: 25000 })
+            .done(function (data) {
+                const hour = data.hour;
+                const timestamp = Date.parse(hour.slice(0, 4) + "-" + hour.slice(4, 6) + "-" +
+                    hour.slice(6, 8) + "T" + hour.slice(8) + ":00:00+08:00");
+                const stale = data.stale || Date.now() - timestamp > 3 * 60 * 60 * 1000;
+                showStations(data, stale ? "資料更新延遲，請留意監測時間。" : "");
+            })
+            .fail(function () {
+                if ($("#airGrid").children().length) {
+                    $("#loading").hide();
+                    $("#error").text("更新暫時失敗，顯示上次取得的資料。").prop("hidden", false);
+                } else {
+                    showStations(airSnapshot, "暫時無法更新，顯示作業附上的歷史資料。");
+                }
+            })
+            .always(function () {
+                button.prop("disabled", false);
+            });
+    }
+
+    if (location.protocol === "file:") {
+        $("#refreshAir").hide();
+        showStations(airSnapshot, "目前顯示歷史資料。透過 PHP 伺服器開啟網站即可自動更新。");
+    } else {
+        $("#refreshAir").on("click", loadAirQuality);
+        loadAirQuality();
+        setInterval(loadAirQuality, 60 * 60 * 1000);
+    }
+</script>
+
+</body>
+</html>
